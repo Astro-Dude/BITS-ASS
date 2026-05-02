@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Books &amp; Authors Spring Boot Application — Submission</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1f2937;
+    font-size: 11.5pt;
+    line-height: 1.55;
+  }
+  h1 {
+    font-size: 26pt;
+    margin: 0 0 4pt;
+    color: #4a6fdc;
+  }
+  .subtitle { color: #555; margin-bottom: 24pt; font-size: 12pt; }
+  h2 {
+    color: #4a6fdc;
+    border-bottom: 2px solid #e5e7eb;
+    padding-bottom: 4pt;
+    margin-top: 28pt;
+    page-break-after: avoid;
+  }
+  h3 { color: #374151; margin-top: 18pt; page-break-after: avoid; }
+  p { margin: 8pt 0; }
+  ul, ol { margin: 8pt 0 8pt 22pt; }
+  li { margin-bottom: 4pt; }
+  code {
+    background: #f3f4f6;
+    padding: 1pt 4pt;
+    border-radius: 3px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5pt;
+    color: #b91c1c;
+  }
+  pre {
+    background: #1f2937;
+    color: #e5e7eb;
+    padding: 10pt 12pt;
+    border-radius: 5px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 8.5pt;
+    line-height: 1.45;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    page-break-inside: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10pt 0;
+    font-size: 10pt;
+  }
+  th, td {
+    border: 1px solid #d1d5db;
+    padding: 5pt 8pt;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #4a6fdc; color: white; font-weight: 600; }
+  .figure {
+    margin: 14pt 0 18pt;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .figure img {
+    max-width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    box-shadow: 0 1pt 3pt rgba(0,0,0,0.08);
+  }
+  .figure .caption {
+    font-size: 9.5pt;
+    color: #6b7280;
+    margin-top: 5pt;
+    font-style: italic;
+  }
+  .meta-table th { background: #6e48aa; }
+  .pill {
+    display: inline-block;
+    padding: 2pt 7pt;
+    background: #e0e7ff;
+    color: #3730a3;
+    border-radius: 12px;
+    font-size: 9pt;
+    font-weight: 600;
+    margin-right: 4pt;
+  }
+  .cover {
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    page-break-after: always;
+  }
+  .cover h1 { font-size: 36pt; line-height: 1.1; }
+  .cover .tag { color: #6e48aa; font-weight: 600; margin-bottom: 6pt; }
+  .cover .info { margin-top: 30pt; }
+  .cover .info table { width: auto; }
+  .cover .info td { border: none; padding: 4pt 12pt 4pt 0; }
+  .cover .info td:first-child { color: #6b7280; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="tag">Spring Boot Assignment — Books &amp; Authors</div>
+  <h1>Building a Spring Boot Application to Manage Books and Authors</h1>
+  <p class="subtitle">Create, Read &amp; Update operations using Spring MVC, JPA, JSP and JSTL</p>
+
+  <div>
+    <span class="pill">Spring Boot 3.2</span>
+    <span class="pill">Spring MVC</span>
+    <span class="pill">Spring Data JPA</span>
+    <span class="pill">JSP + JSTL</span>
+    <span class="pill">H2</span>
+    <span class="pill">JUnit 5 + Mockito</span>
+  </div>
+
+  <div class="info">
+    <table>
+      <tr><td>Submitted by</td><td>Swayam (swayamps4567@gmail.com)</td></tr>
+      <tr><td>Date</td><td>2026-05-03</td></tr>
+      <tr><td>Entities</td><td>Author and Book (One-to-Many)</td></tr>
+      <tr><td>GitHub URL</td><td><em>To be added — see "Submission Information" section.</em></td></tr>
+    </table>
+  </div>
+</div>
+
+<h2>1. Approach Overview</h2>
+<p>
+This project implements a Spring Boot web application that manages two related entities — <code>Author</code> and <code>Book</code> — with full Create, Read and Update functionality through a JSP-based UI. The architecture follows the classic Spring layered design (Controller → Service → Repository → Database) and uses Spring Data JPA against an in-memory H2 database so that the project can be cloned and run with a single command.
+</p>
+<p>
+Key design choices:
+</p>
+<ul>
+  <li><strong>Two related entities</strong>: <code>Author</code> and <code>Book</code> with a one-to-many relationship (one author can write many books). The relationship is mapped with <code>@OneToMany</code> on the parent and <code>@ManyToOne</code> with a foreign-key join column on the child.</li>
+  <li><strong>Custom JPQL inner-join query</strong> in <code>BookRepository</code> uses both <code>FETCH</code> joins (for loading entities) and a projection-style join returning <code>Object[]</code> rows (rendered separately on the listing page).</li>
+  <li><strong>Validation and integrity violations</strong> are handled both at the controller level (try/catch around <code>DataIntegrityViolationException</code>) and via a global <code>@ControllerAdvice</code> handler.</li>
+  <li><strong>Sample data seeding</strong>: a <code>CommandLineRunner</code> seeds 10 authors and 10 books at startup.</li>
+  <li><strong>Tests</strong>: 14 unit / repository tests cover the service layer (Mockito) and the JPA repository (<code>@DataJpaTest</code> with embedded H2).</li>
+</ul>
+
+<h2>2. Entity Relationship Design</h2>
+
+<p>
+The model contains two tables, <code>authors</code> and <code>books</code>, joined by a foreign key <code>books.author_id → authors.id</code>. Conceptually:
+</p>
+
+<table class="meta-table">
+  <tr><th>Entity</th><th>Attributes</th><th>Constraints</th></tr>
+  <tr>
+    <td><code>Author</code></td>
+    <td>id (PK), name, nationality, birthYear</td>
+    <td>name is unique and not null; cascades to <code>books</code> on delete (orphanRemoval)</td>
+  </tr>
+  <tr>
+    <td><code>Book</code></td>
+    <td>id (PK), title, isbn, publishedYear, genre, author (FK)</td>
+    <td>title is not null; isbn is unique; author_id is a non-null FK to <code>authors.id</code></td>
+  </tr>
+</table>
+
+<p>JPA annotation-level summary:</p>
+<pre>@Entity Author { @Id Long id;  @OneToMany(mappedBy="author", cascade=ALL, orphanRemoval=true) List&lt;Book&gt; books; }
+@Entity Book   { @Id Long id;  @ManyToOne @JoinColumn(name="author_id", nullable=false) Author author; }</pre>
+
+<h2>3. Project Structure</h2>
+<pre>books-authors-app/
+├── pom.xml
+├── src/main/java/com/bits/booksauthors/
+│   ├── BooksAuthorsApplication.java     ← @SpringBootApplication entry point
+│   ├── config/DataSeeder.java           ← seeds 10 authors + 10 books
+│   ├── entity/Author.java               ← JPA entity (parent)
+│   ├── entity/Book.java                 ← JPA entity (child)
+│   ├── repository/AuthorRepository.java ← extends JpaRepository&lt;Author,Long&gt;
+│   ├── repository/BookRepository.java   ← custom @Query inner-join methods
+│   ├── service/AuthorService.java
+│   ├── service/BookService.java
+│   ├── controller/AuthorController.java ← Spring MVC, JSP views
+│   ├── controller/BookController.java
+│   └── exception/{ResourceNotFoundException, GlobalExceptionHandler}.java
+├── src/main/resources/application.properties
+├── src/main/webapp/
+│   ├── WEB-INF/views/{books,authors,layout,error}.jsp
+│   └── resources/css/styles.css
+└── src/test/java/com/bits/booksauthors/
+    ├── repository/BookRepositoryTest.java
+    └── service/{AuthorServiceTest, BookServiceTest}.java
+</pre>
+
+<h2>4. Implementation Details</h2>
+
+<h3>4.1  Repository Layer — Custom Inner-Join Query</h3>
+<p>The repository defines two custom queries. The first eagerly loads books with their authors; the second performs the required <strong>inner join</strong> and returns a projection.</p>
+<pre>@Repository
+public interface BookRepository extends JpaRepository&lt;Book, Long&gt; {
+
+    @Query("SELECT b FROM Book b INNER JOIN FETCH b.author a ORDER BY b.title ASC")
+    List&lt;Book&gt; findAllWithAuthors();
+
+    @Query("SELECT b.title, b.isbn, b.publishedYear, b.genre, a.name, a.nationality " +
+           "FROM Book b INNER JOIN b.author a ORDER BY a.name ASC, b.title ASC")
+    List&lt;Object[]&gt; findBookAuthorJoin();
+}</pre>
+
+<h3>4.2  Service Layer</h3>
+<p>Services wrap repository access in <code>@Transactional</code> boundaries and centralise the not-found check used by every controller.</p>
+<pre>@Service @Transactional
+public class BookService {
+    public Book save(Book book, Long authorId) {
+        book.setAuthor(authorService.findById(authorId)); // throws if missing
+        return bookRepository.save(book);
+    }
+    public Book update(Long id, Book updated, Long authorId) {
+        Book existing = findById(id);
+        existing.setTitle(updated.getTitle());
+        existing.setIsbn(updated.getIsbn());
+        existing.setPublishedYear(updated.getPublishedYear());
+        existing.setGenre(updated.getGenre());
+        existing.setAuthor(authorService.findById(authorId));
+        return bookRepository.save(existing);
+    }
+}</pre>
+
+<h3>4.3  Controller Layer — Form Handling and Integrity Errors</h3>
+<p>Controllers bind form data to entities, validate with <code>@Valid</code>, and translate <code>DataIntegrityViolationException</code> (raised on unique-constraint clashes) into a friendly flash message.</p>
+<pre>@PostMapping
+public String create(@Valid @ModelAttribute("book") Book book, BindingResult result,
+                     @RequestParam("authorId") Long authorId,
+                     Model model, RedirectAttributes ra) {
+    if (result.hasErrors()) {
+        model.addAttribute("authors", authorService.findAll());
+        return "books/form";
+    }
+    try {
+        bookService.save(book, authorId);
+        ra.addFlashAttribute("successMessage", "Book '" + book.getTitle() + "' created.");
+    } catch (DataIntegrityViolationException ex) {
+        ra.addFlashAttribute("errorMessage",
+            "Could not create book. ISBN must be unique. Details: "
+            + ex.getMostSpecificCause().getMessage());
+    }
+    return "redirect:/books";
+}</pre>
+
+<h3>4.4  View Layer — JSP + JSTL + Custom CSS</h3>
+<p>JSP pages use JSTL (<code>&lt;c:forEach&gt;</code>, <code>&lt;c:if&gt;</code>) and Spring's form taglib for two-way data binding. A small stylesheet at <code>resources/css/styles.css</code> provides the gradient header, card layout, table styling and pill buttons shown in the screenshots below.</p>
+
+<h2>5. Screenshots</h2>
+
+<div class="figure">
+  <img src="screenshots/01_books_list.png" alt="Books list with inner-join section"/>
+  <div class="caption">Figure 1 — <strong>Read</strong>: list of all books fetched from <code>BookRepository.findAllWithAuthors()</code>. The lower table is rendered from the custom inner-join query <code>findBookAuthorJoin()</code>.</div>
+</div>
+
+<div class="figure">
+  <img src="screenshots/02_authors_list.png" alt="Authors list"/>
+  <div class="caption">Figure 2 — <strong>Read</strong>: list of all authors with the count of books per author (derived from the <code>@OneToMany</code> relationship).</div>
+</div>
+
+<div class="figure">
+  <img src="screenshots/03_add_book_form_empty.png" alt="Add Book form (empty)"/>
+  <div class="caption">Figure 3 — <strong>Create</strong>: empty "Add Book" JSP form. The Author dropdown is populated from <code>AuthorService.findAll()</code>.</div>
+</div>
+
+<div class="figure">
+  <img src="screenshots/04_add_book_form_filled.png" alt="Add Book form (filled)"/>
+  <div class="caption">Figure 4 — <strong>Create</strong>: form filled in for a new book "The Pragmatic Programmer".</div>
+</div>
+
+<div class="figure">
+  <img src="screenshots/05_books_list_after_create.png" alt="Books list after create"/>
+  <div class="caption">Figure 5 — <strong>Create</strong> success: green flash message confirms creation; the new book appears in the list.</div>
+</div>
+
+<div class="figure">
+  <img src="screenshots/06_edit_book_form.png" alt="Edit Book form"/>
+  <div class="caption">Figure 6 — <strong>Update</strong>: the form is reused for editing; existing values pre-populate the fields via Spring's form taglib.</div>
+</div>
+
+<div class="figure">
+  <img src="screenshots/07_books_list_after_update.png" alt="Books list after update"/>
+  <div class="caption">Figure 7 — <strong>Update</strong> success: book title changed to "Animal Farm (Updated Edition)" and reflected in the list.</div>
+</div>
+
+<div class="figure">
+  <img src="screenshots/08_add_author_form.png" alt="Add Author form"/>
+  <div class="caption">Figure 8 — <strong>Create</strong>: the Author form, demonstrating the same Create operation applied to the parent entity.</div>
+</div>
+
+<div class="figure">
+  <img src="screenshots/09_integrity_violation.png" alt="Integrity violation handling"/>
+  <div class="caption">Figure 9 — <strong>Exception handling</strong>: attempting to create a duplicate "George Orwell" violates the unique constraint on <code>authors.name</code>. The controller catches <code>DataIntegrityViolationException</code> and surfaces a friendly red flash message instead of a stack trace.</div>
+</div>
+
+<div class="figure">
+  <img src="screenshots/10_h2_console.png" alt="H2 console"/>
+  <div class="caption">Figure 10 — H2 console (<code>/h2-console</code>) showing the live database used by the application.</div>
+</div>
+
+<h2>6. Testing</h2>
+<p>
+Unit and repository tests verify both layers independently. Service tests use Mockito to stub the repository; repository tests use <code>@DataJpaTest</code> against an embedded H2 instance.
+</p>
+<pre>$ mvn test
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0  -- BookRepositoryTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0  -- BookServiceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0  -- AuthorServiceTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS</pre>
+
+<p>The tests cover:</p>
+<ul>
+  <li><code>BookRepositoryTest</code> — verifies <code>findAllWithAuthors()</code>, the <code>findBookAuthorJoin()</code> projection, and basic save with relationship.</li>
+  <li><code>BookServiceTest</code> — Mockito tests for findAll, findById (present and missing), save with author resolution, update of an existing book, and delete of a missing book.</li>
+  <li><code>AuthorServiceTest</code> — Mockito tests for findAll, findById, update and delete.</li>
+</ul>
+
+<h2>7. Challenges Faced and Resolutions</h2>
+
+<table>
+  <tr>
+    <th>Challenge</th>
+    <th>Resolution</th>
+  </tr>
+  <tr>
+    <td>Spring Boot 3 ships with Jakarta EE 9+ APIs (<code>jakarta.servlet.*</code>) but many JSTL tutorials still reference the older <code>javax.servlet.jsp.jstl</code> taglib. Using the wrong artifact prevents JSTL tags from rendering.</td>
+    <td>Added <code>jakarta.servlet.jsp.jstl-api</code> together with the Glassfish <code>jakarta.servlet.jsp.jstl</code> implementation, and used the new URI <code>jakarta.tags.core</code> in JSP pages.</td>
+  </tr>
+  <tr>
+    <td>Mockito 5 (bundled with Spring Boot 3.2) initially failed under JDK 25 with "Could not modify all classes" because the bytecode-instrumentation agent does not yet support that JVM.</td>
+    <td>Pinned the build to JDK 17 (the project's declared <code>java.version</code>) by setting <code>JAVA_HOME</code> to the Homebrew-installed openjdk@17, and tests passed cleanly.</td>
+  </tr>
+  <tr>
+    <td>Integrity-violation messages from H2 are noisy and confusing for end users.</td>
+    <td>Wrapped service calls in try/catch in the controllers and added a <code>@ControllerAdvice</code> fallback so the user always sees a styled flash message, with the underlying cause appended for diagnostics.</td>
+  </tr>
+  <tr>
+    <td>The lazy <code>@OneToMany</code> from Author to Book triggered <em>LazyInitializationException</em> when accessed from JSP (outside the open transaction).</td>
+    <td>Used <code>FETCH</code> in the JPQL <code>findAllWithAuthors</code> query for the books-side; for the author list page, the small <code>books.size()</code> access happens inside the controller method that runs under <code>@Transactional(readOnly=true)</code>.</td>
+  </tr>
+</table>
+
+<h2>8. How to Run</h2>
+<ol>
+  <li>Ensure JDK 17 and Maven 3.8+ are installed.</li>
+  <li>From the project root, run <code>mvn spring-boot:run</code>.</li>
+  <li>Open <a href="http://localhost:8080/books">http://localhost:8080/books</a> — the list page already shows 10 seeded books and the inner-join section.</li>
+  <li>The H2 console is available at <code>/h2-console</code> (JDBC URL <code>jdbc:h2:mem:booksdb</code>, user <code>sa</code>, no password).</li>
+  <li>Run the tests with <code>mvn test</code>.</li>
+</ol>
+
+<h2>9. Submission Information</h2>
+<table>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Project root</td><td><code>books-authors-app/</code></td></tr>
+  <tr><td>Total Java sources</td><td>11 main + 3 test</td></tr>
+  <tr><td>Total JSP views</td><td>5 (books list/form, authors list/form, error)</td></tr>
+  <tr><td>GitHub URL</td><td><em>Replace this with the URL after pushing the project to GitHub.</em></td></tr>
+</table>
+
+</body>
+</html>
